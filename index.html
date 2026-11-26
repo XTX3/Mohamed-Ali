@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>محمد علي | تواصل معي</title>
+<title>محمد علي | للاتصالات</title>
 <meta name="description" content="تواصل معي مباشرة عبر واتساب، انستغرام، فيسبوك وتيك توك.">
 <meta name="theme-color" content="#0e1a2b">
 
@@ -232,10 +232,10 @@
         <div class="num" id="gateNum">5</div>
       </div>
       <h2 id="gateTitle">جاري تحويلك…</h2>
-      <p>سيتم فتح التطبيق تلقائياً</p>
+      <p id="gateSub">انتظر قليلاً…</p>
       <div class="gate-actions">
         <button type="button" id="gateCancel">إلغاء</button>
-        <button type="button" class="now" id="gateNow">افتح الآن</button>
+        <button type="button" class="now" id="gateNow" hidden>فتح التطبيق</button>
       </div>
     </div>
   </div>
@@ -271,6 +271,9 @@
   const num = document.getElementById('gateNum');
   const gateImg = document.getElementById('gateImg');
   const gateTitle = document.getElementById('gateTitle');
+  const gateSub = document.getElementById('gateSub');
+  const gateNow = document.getElementById('gateNow');
+  let appName = '';
   const C = 2 * Math.PI * 54;
   ring.style.strokeDasharray = C;
   let raf = null, target = '', lastFocus = null;
@@ -281,22 +284,34 @@
     gate.classList.remove('open');
     if (lastFocus) lastFocus.focus();
   }
+  function finish(){
+    ring.style.strokeDashoffset = 0;
+    num.textContent = '✓';
+    gateTitle.textContent = 'جاهز!';
+    gateSub.textContent = 'اضغط الزر لفتح ' + appName;
+    gateNow.hidden = false;
+    gateNow.focus();
+  }
   function open(link){
     lastFocus = link;
     target = link.href;
     const name = link.querySelector('.txt b').textContent;
     gate.style.setProperty('--b', getComputedStyle(link).getPropertyValue('--brand'));
-    gateTitle.textContent = 'جاري تحويلك إلى ' + name;
+    appName = name;
+    gateTitle.textContent = 'جاري تجهيز ' + name;
+    gateSub.textContent = 'انتظر قليلاً…';
+    gateNow.hidden = true;
+    ring.style.strokeDashoffset = C;
     gateImg.src = document.getElementById('avatarImg')?.src || '';
     gateImg.style.display = gateImg.src ? '' : 'none';
     gate.classList.add('open');
-    document.getElementById('gateNow').focus();
+    document.getElementById('gateCancel').focus();
     const start = performance.now();
     (function tick(now){
       const t = Math.min((now - start) / (SECONDS * 1000), 1);
       ring.style.strokeDashoffset = C * (1 - t);
       num.textContent = Math.max(Math.ceil(SECONDS - t * SECONDS), 1);
-      if (t >= 1) { go(); return; }
+      if (t >= 1) { finish(); return; }
       raf = requestAnimationFrame(tick);
     })(start);
   }
@@ -304,11 +319,10 @@
     if (e.ctrlKey || e.metaKey || e.shiftKey) return;
     e.preventDefault(); open(l);
   }));
-  document.getElementById('gateNow').addEventListener('click', go);
+  gateNow.addEventListener('click', go);
   document.getElementById('gateCancel').addEventListener('click', close);
   gate.addEventListener('click', e => { if (e.target === gate) close(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && gate.classList.contains('open')) close(); });
   gateImg.addEventListener('error', () => { gateImg.style.display = 'none'; });
 </script>
 </body>
-</html>
